@@ -1,0 +1,169 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThinkPad X1 健康诊断</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <main class="shell">
+    <header class="hero sticky-hero">
+      <p class="tag">THINKPAD LIVE INSPECTOR</p>
+      <div class="hero-title">
+        <span class="tp-icon" aria-hidden="true">
+          <svg viewBox="0 0 72 72" xmlns="http://www.w3.org/2000/svg">
+            <rect x="11" y="14" width="50" height="35" rx="4" fill="#101212"/>
+            <rect x="15" y="18" width="42" height="27" rx="2" fill="#212626"/>
+            <rect x="6" y="50" width="60" height="7" rx="3.5" fill="#121515"/>
+            <circle cx="54" cy="22" r="2.1" fill="#d23c4d"/>
+          </svg>
+        </span>
+        <h1 id="mainTitle">ThinkPad X1 健康诊断</h1>
+      </div>
+      <p id="subtitle" class="subtitle">启动后你正常办公即可，后台持续采样并自动给出诊断结论。</p>
+    </header>
+
+    <section class="panel controls">
+      <div class="panel-head controls-head">
+        <h2 id="controlsTitle">检测控制</h2>
+        <button id="settingsBtn" class="mini" type="button">设置</button>
+      </div>
+      <div class="control-row">
+        <button id="startBtn" class="primary">开始自动检测</button>
+        <label id="durationLabel" for="duration">检测时长（分钟）</label>
+        <input id="duration" type="number" min="3" max="120" value="30" />
+        <button id="stopBtn" class="ghost">结束检测生成报告</button>
+      </div>
+      <div id="statusLine" class="status-line">状态：准备就绪</div>
+    </section>
+
+    <section class="grid">
+      <article class="panel" id="basePanel">
+        <h2 id="baseTitle">基础信息</h2>
+        <div id="baseInfo" class="kv-list"></div>
+      </article>
+
+      <article class="panel" id="livePanel">
+        <div class="panel-head">
+          <h2 id="liveTitle">实时状态</h2>
+          <div class="head-actions">
+            <button id="liveRefreshBtn" class="mini">刷新</button>
+          </div>
+        </div>
+        <div id="liveInfo" class="metric-grid"></div>
+      </article>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head findings-head">
+        <h2 id="findingsTitle">初步诊断</h2>
+        <button id="aiExplainBtn" class="mini ghost" type="button">AI 通俗解读</button>
+      </div>
+      <div id="findings" class="findings"></div>
+      <div id="aiExplainBox" class="ai-box hidden"></div>
+      <div id="reportPath" class="report-path"></div>
+    </section>
+  </main>
+
+  <div id="eventsModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="eventsTitle">突发黑屏事件（最近 14 天）</h3>
+        <div class="head-actions">
+          <button id="copyEventsBtn" class="mini">一键复制</button>
+          <button id="closeEventsBtn" class="mini">关闭</button>
+        </div>
+      </div>
+      <div id="eventsMeta" class="modal-meta"></div>
+      <div class="modal-table-wrap">
+        <table class="event-table">
+          <colgroup>
+            <col style="width:4%;">
+            <col style="width:12%;">
+            <col style="width:6%;">
+            <col style="width:16%;">
+            <col style="width:7%;">
+            <col style="width:55%;">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th id="colTime">时间</th>
+              <th id="colId">ID</th>
+              <th id="colProvider">来源</th>
+              <th id="colLevel">级别</th>
+              <th id="colSummary">摘要</th>
+            </tr>
+          </thead>
+          <tbody id="eventsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden" aria-hidden="true">
+    <div class="modal-card settings-card">
+      <div class="modal-head">
+        <h3 id="settingsModalTitle">设置</h3>
+        <div class="head-actions">
+          <button id="closeSettingsBtn" class="mini">关闭</button>
+        </div>
+      </div>
+      <div class="settings-panel">
+        <div class="setting-row">
+          <div id="langLabel" class="setting-label">语言</div>
+          <div class="option-group" id="langGroup">
+            <button type="button" class="mini option-btn" data-lang="zh">中文</button>
+            <button type="button" class="mini option-btn" data-lang="en">English</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div id="themeLabel" class="setting-label">配色方案</div>
+          <div class="option-group theme-group" id="themeGroup">
+            <button type="button" class="mini option-btn theme-btn" data-theme="verdant"><span class="theme-dot dot-verdant"></span>雾岭青</button>
+            <button type="button" class="mini option-btn theme-btn" data-theme="dark"><span class="theme-dot dot-dark"></span>夜幕黑</button>
+            <button type="button" class="mini option-btn theme-btn" data-theme="navy"><span class="theme-dot dot-navy"></span>咨询蓝</button>
+            <button type="button" class="mini option-btn theme-btn" data-theme="amber"><span class="theme-dot dot-amber"></span>秋金橙</button>
+            <button type="button" class="mini option-btn theme-btn" data-theme="pink"><span class="theme-dot dot-pink"></span>猛男粉</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div id="fontLabel" class="setting-label">字体</div>
+          <div class="option-group" id="fontGroup">
+            <button type="button" class="mini option-btn font-btn" data-font="sans">雅黑</button>
+            <button type="button" class="mini option-btn font-btn" data-font="serif">等线</button>
+            <button type="button" class="mini option-btn font-btn" data-font="song">宋体</button>
+          </div>
+        </div>
+        <div class="setting-row">
+          <div id="sensorBridgeLabel" class="setting-label">传感器增强</div>
+          <div class="setting-stack">
+            <div id="sensorBridgeStatus" class="setting-status">自动检测中</div>
+            <div id="sensorBridgeNote" class="setting-note hidden"></div>
+          </div>
+        </div>
+        <div class="setting-row mask-setting">
+          <div id="heroMaskLabel" class="setting-label">标题遮罩</div>
+          <div class="mask-control">
+            <input id="heroMaskOpacity" type="range" min="0" max="100" step="1" value="75" aria-label="标题遮罩透明度" />
+            <span id="heroMaskValue" class="mask-value">75%</span>
+          </div>
+        </div>
+        <div class="setting-row key-setting">
+          <div id="apiKeyLabel" class="setting-label">DeepSeek API Key</div>
+          <div class="option-group key-row">
+            <input id="dsApiKeyInput" type="password" placeholder="sk-..." autocomplete="off" />
+            <button id="saveAiSettingsBtn" type="button" class="mini">保存</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/event-help.js"></script>
+  <script src="/live-format.js"></script>
+  <script src="/app.js"></script>
+</body>
+</html>
